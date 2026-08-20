@@ -1,78 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { createMockConversations } from '@/features/chat/data/mock-conversations'
+import type { Conversation, FileStatus, UiState } from '@/features/chat/types/chat.types'
 
-type Message = { id: number; role: 'user' | 'assistant'; text: string; time: string }
-type Conversation = { id: number; title: string; messages: Message[] }
-type UiState = 'ready' | 'loading' | 'offline' | 'error'
-type FileStatus = 'Listo' | 'Analizando' | 'Error'
-
-const conversations = ref<Conversation[]>([
-  {
-    id: 0,
-    title: 'Nuevo chat',
-    messages: [],
-  },
-  {
-    id: 1,
-    title: 'Plan de lanzamiento',
-    messages: [
-      {
-        id: 1,
-        role: 'user',
-        text: 'Ayúdame a estructurar el plan de lanzamiento del nuevo producto.',
-        time: '09:41',
-      },
-      {
-        id: 2,
-        role: 'assistant',
-        text: 'Claro. Para empezar, dividiría el lanzamiento en cuatro frentes: preparación del producto, posicionamiento, campaña de comunicación y seguimiento de resultados. ¿Quieres que desarrollemos alguno en particular?',
-        time: '09:42',
-      },
-      { id: 3, role: 'user', text: 'Enfoquémonos en la campaña de comunicación.', time: '09:44' },
-      {
-        id: 4,
-        role: 'assistant',
-        text: 'Perfecto. La campaña puede organizarse en tres momentos: expectativa, lanzamiento y continuidad. Así construimos interés antes de la fecha, concentramos la atención durante el anuncio y mantenemos la conversación después.',
-        time: '09:45',
-      },
-    ],
-  },
-  {
-    id: 2,
-    title: 'Ideas para contenido',
-    messages: [
-      {
-        id: 5,
-        role: 'user',
-        text: 'Dame ideas para una serie de contenido educativo.',
-        time: 'Ayer',
-      },
-      {
-        id: 6,
-        role: 'assistant',
-        text: 'Podemos crear una serie de conceptos esenciales, casos reales, preguntas frecuentes y pequeños retos semanales. Cada formato puede cerrar con una pregunta para invitar a la conversación.',
-        time: 'Ayer',
-      },
-    ],
-  },
-  {
-    id: 3,
-    title: 'Resumen de investigación',
-    messages: [
-      { id: 7, role: 'user', text: '¿Cómo resumo los hallazgos principales?', time: 'Lun' },
-      {
-        id: 8,
-        role: 'assistant',
-        text: 'Empieza por una frase con el hallazgo central, continúa con dos o tres evidencias y termina explicando por qué importa. Mantén cada punto concreto y fácil de escanear.',
-        time: 'Lun',
-      },
-    ],
-  },
-])
+const conversations = ref<Conversation[]>(createMockConversations())
 
 const activeId = ref(0)
-const sidebarCollapsed = ref(true)
-const darkMode = ref(false)
+const sidebarCollapsed = ref(false)
 const prompt = ref('')
 const isThinking = ref(false)
 const isRecording = ref(false)
@@ -234,7 +168,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
 </script>
 
 <template>
-  <div class="app-shell" :class="{ dark: darkMode }">
+  <div class="app-shell">
     <aside
       id="main-sidebar"
       class="sidebar"
@@ -243,7 +177,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
     >
       <div class="sidebar-head">
         <div class="brand">
-          <img class="brand-logo" src="/unibagueia-mark.svg" alt="Logo UNIBAGUEIA" />
+          <span class="brand-logo-box">
+            <img class="brand-logo" src="/unibagueia-mark.svg" alt="Logo UNIBAGUEIA" />
+          </span>
+          <span class="brand-copy">
+            <strong>UNIBAGUEIA</strong>
+            <small>Asistente institucional</small>
+          </span>
         </div>
         <button class="new-chat" type="button" aria-label="Nuevo chat" @click="newChat">
           <span>＋</span><span>Nuevo chat</span>
@@ -298,7 +238,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
               v-if="activeId === conversation.id"
               class="conversation-status"
               aria-label="Conversación activa"
-            ></span><button class="conversation-more" type="button" aria-label="Opciones de conversación" @click.stop="conversationMenuId = conversationMenuId === conversation.id ? null : conversation.id">•••</button><div v-if="conversationMenuId === conversation.id" class="conversation-menu"><button type="button" @click.stop="toggleFavorite(conversation.id)">{{ favoriteIds.includes(conversation.id) ? 'Quitar favorito' : 'Añadir a favoritos' }}</button><button type="button" @click.stop="renameConversation(conversation.id)">Renombrar</button><button type="button" @click.stop="archiveConversation(conversation.id)">Archivar</button></div></div
+            ></span><button class="conversation-more" type="button" aria-label="Opciones de conversación" @click.stop="conversationMenuId = conversationMenuId === conversation.id ? null : conversation.id">•••</button><div v-if="conversationMenuId === conversation.id" class="conversation-menu"><button type="button" @click.stop="toggleFavorite(conversation.id)">{{ favoriteIds.includes(conversation.id) ? 'Quitar favorito' : 'Añadir a favoritos' }}</button><button type="button" @click.stop="renameConversation(conversation.id)">Renombrar</button><button type="button" @click.stop="archiveConversation(conversation.id)">Eliminar</button></div></div
         ></template>
         <div v-if="!groupedConversations.length" class="empty-sidebar">
           <span class="empty-sidebar-icon" aria-hidden="true">⌕</span>
@@ -378,14 +318,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
             @click="toggleContext"
           >
             Contexto</button
-          ><button
-            class="theme-switch"
-            type="button"
-            :aria-pressed="darkMode"
-            @click="darkMode = !darkMode"
-          >
-            <span aria-hidden="true">{{ darkMode ? '☼' : '☾' }}</span
-            ><span>{{ darkMode ? 'Claro' : 'Oscuro' }}</span></button
           ><button class="icon-btn" aria-label="Más opciones" @click="showFeedback('Más opciones disponibles próximamente')">
             •••
           </button>
@@ -525,6 +457,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
             </button>
           </div>
         </div>
+        <div v-if="messages.length === 0" class="quick-actions" aria-label="Acciones rápidas"><button type="button" @click="prompt = 'Ayúdame con mi investigación'" ><span>⌁</span><strong>Investigación</strong><small>Organiza tus hallazgos</small></button><button type="button" @click="prompt = 'Resume este contenido'" ><span>≡</span><strong>Resumir</strong><small>Ve directo a lo esencial</small></button><button type="button" @click="prompt = 'Ayúdame a redactar un texto'" ><span>✎</span><strong>Redactar</strong><small>Convierte ideas en texto</small></button><button type="button" @click="prompt = 'Dame ideas para mi proyecto'" ><span>✦</span><strong>Generar ideas</strong><small>Explora nuevos caminos</small></button></div>
         <form class="composer" @submit.prevent="submitPrompt">
           <textarea
             v-model="prompt"
@@ -599,7 +532,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
             </button>
           </div>
         </form>
-        <div v-if="messages.length === 0" class="quick-actions" aria-label="Acciones rápidas"><button type="button" @click="prompt = 'Ayúdame con mi investigación'" ><span>⌁</span><strong>Investigación</strong><small>Organiza tus hallazgos</small></button><button type="button" @click="prompt = 'Resume este contenido'" ><span>≡</span><strong>Resumir</strong><small>Ve directo a lo esencial</small></button><button type="button" @click="prompt = 'Ayúdame a redactar un texto'" ><span>✎</span><strong>Redactar</strong><small>Convierte ideas en texto</small></button><button type="button" @click="prompt = 'Dame ideas para mi proyecto'" ><span>✦</span><strong>Generar ideas</strong><small>Explora nuevos caminos</small></button></div>
         <p class="disclaimer">
           UNIBAGUEIA puede cometer errores. Verifica la información importante.
         </p>

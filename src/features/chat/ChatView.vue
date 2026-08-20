@@ -207,7 +207,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
             type="search"
             placeholder="Buscar chats"
             aria-label="Buscar conversaciones" /></label
-        ><template v-if="favoriteConversations.length"><div class="section-label">Favoritos</div><button v-for="conversation in favoriteConversations" :key="`favorite-${conversation.id}`" class="conversation favorite-conversation" :class="{ active: activeId === conversation.id }" type="button" @click="selectConversation(conversation.id)"><svg class="conversation-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span class="conversation-copy">{{ conversation.title }}</span></button></template><template v-for="group in groupedConversations" :key="group.label"
+        ><template v-if="favoriteConversations.length"><div class="section-label">Favoritos</div><button v-for="conversation in favoriteConversations" :key="`favorite-${conversation.id}`" class="conversation favorite-conversation" :class="{ active: activeId === conversation.id }" type="button" @click="selectConversation(conversation.id)"><svg class="conversation-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span class="conversation-copy">{{ conversation.title }}</span><span class="conversation-status" :class="{ active: activeId === conversation.id }" aria-hidden="true"></span></button></template><template v-for="group in groupedConversations" :key="group.label"
           ><div class="section-label">{{ group.label }}</div>
           <div
             v-for="conversation in group.items"
@@ -233,12 +233,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
               <path
                 d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.6-.8L4 20l1.8-3.6A7.4 7.4 0 0 1 4.5 12 7.5 7.5 0 0 1 12 4.5a7.5 7.5 0 0 1 8 7Z"
               /></svg
-            ><span class="conversation-copy">{{ conversation.title }}</span
-            ><span
-              v-if="activeId === conversation.id"
+            ><span class="conversation-copy">{{ conversation.title }}</span><span class="conversation-actions"><span
               class="conversation-status"
-              aria-label="Conversación activa"
-            ></span><button class="conversation-more" type="button" aria-label="Opciones de conversación" @click.stop="conversationMenuId = conversationMenuId === conversation.id ? null : conversation.id">•••</button><div v-if="conversationMenuId === conversation.id" class="conversation-menu"><button type="button" @click.stop="toggleFavorite(conversation.id)">{{ favoriteIds.includes(conversation.id) ? 'Quitar favorito' : 'Añadir a favoritos' }}</button><button type="button" @click.stop="renameConversation(conversation.id)">Renombrar</button><button type="button" @click.stop="archiveConversation(conversation.id)">Eliminar</button></div></div
+              :class="{ active: activeId === conversation.id }"
+              :aria-label="activeId === conversation.id ? 'Conversación activa' : undefined"
+            ></span><button class="conversation-more" type="button" aria-label="Opciones de conversación" @click.stop="conversationMenuId = conversationMenuId === conversation.id ? null : conversation.id">•••</button></span><div v-if="conversationMenuId === conversation.id" class="conversation-menu"><button type="button" @click.stop="toggleFavorite(conversation.id)">{{ favoriteIds.includes(conversation.id) ? 'Quitar favorito' : 'Añadir a favoritos' }}</button><button type="button" @click.stop="renameConversation(conversation.id)">Renombrar</button><button type="button" @click.stop="archiveConversation(conversation.id)">Eliminar</button></div></div
         ></template>
         <div v-if="!groupedConversations.length" class="empty-sidebar">
           <span class="empty-sidebar-icon" aria-hidden="true">⌕</span>

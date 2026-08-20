@@ -112,8 +112,8 @@ button {
   height: 38px;
   padding: 8px;
   border-radius: 9px;
-  background: var(--accent);
-  box-shadow: none;
+  background: #fff;
+  box-shadow: 0 1px 4px #07152e30;
   flex: none;
   transition: width 0.3s, height 0.3s;
 }
@@ -233,7 +233,7 @@ button {
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  color: #c8d3e7;
+  color: #aebdd6;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -257,13 +257,35 @@ button {
   background: var(--accent);
   content: '';
 }
+.conversation.active .conversation-icon {
+  color: var(--accent);
+}
+.conversation:not(.active) .conversation-icon {
+  color: #52688e;
+}
+.conversation:not(.active):hover .conversation-icon {
+  color: #9eb0cc;
+}
 .conversation-status {
   width: 6px;
   height: 6px;
-  margin-left: auto;
+  flex: none;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 3px #d4a01722;
+  visibility: hidden;
+}
+.conversation-status.active {
+  visibility: visible;
+}
+.conversation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 34px;
+  min-width: 34px;
+  margin-left: auto;
 }
 .empty-sidebar {
   display: flex;
@@ -354,7 +376,10 @@ button {
   background: #35423f;
 }
 .favorite-conversation .conversation-icon {
-  color: #f2c35f;
+  color: #e0aa4f;
+}
+.favorite-conversation .conversation-status {
+  margin-left: auto;
 }
 .sidebar-foot {
   flex: none;
@@ -515,7 +540,7 @@ button {
   flex: none;
   min-height: auto;
   margin: 0 auto;
-  padding: 42px 32px 20px;
+  padding: 30px 32px 8px;
   overflow: visible;
 }
 .context-panel::-webkit-scrollbar {
@@ -561,7 +586,7 @@ button {
   flex-direction: column;
   justify-content: center;
   min-height: auto;
-  padding: 54px 0 38px;
+  padding: 34px 0 20px;
   text-align: center;
   animation: rise 0.45s ease both;
 }
@@ -777,7 +802,10 @@ button {
 
 .composer-wrap {
   flex: none;
-  padding: 16px 32px 22px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 2px 32px 18px;
   background: linear-gradient(transparent, var(--canvas) 22%);
 }
 .composer {
@@ -1517,8 +1545,8 @@ button:active:not(:disabled) {
     padding: 6px 8px;
     font-size: 11px;
   }
-  .chat-area { padding: 25px 18px 10px; }
-  .composer-wrap { padding: 12px 15px 20px; }
+  .chat-area { padding: 20px 18px 6px; }
+  .composer-wrap { padding: 0 15px 16px; }
   .message {
     gap: 9px;
     margin-block: 22px;
@@ -1604,7 +1632,8 @@ button:active:not(:disabled) {
 @media (max-width: 720px) {
   .welcome {
     justify-content: flex-start;
-    padding-top: 12vh;
+    padding-top: 6vh;
+    padding-bottom: 14px;
   }
   .welcome-orbit { margin-bottom: 10px; }
   .welcome h1 {
